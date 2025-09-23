@@ -58,6 +58,14 @@ public interface QuestionMapper extends BaseMapper<Question> {
     void updateViewNum(@Param("questionId") int questionId, @Param("viewNum") int viewNum);
 
     /**
+     * 更新指定题目的浏览量+1
+     * @param questionId 题目ID
+     */
+    @Update("UPDATE question SET view_num = view_num+1 WHERE id = #{questionId}")
+    void incrementViewNum(@Param("questionId") int questionId);
+
+
+    /**
      * 根据难度和分类ID查询题目列表
      * @param difficulty 难度等级
      * @param categoryId 分类ID
@@ -65,6 +73,14 @@ public interface QuestionMapper extends BaseMapper<Question> {
      */
     @Select("SELECT * FROM question WHERE difficulty = #{difficulty} AND category_id = #{categoryId}")
     List<Question> selectQuestionsByDifficultyAndCategory(@Param("difficulty") int difficulty, @Param("categoryId") int categoryId);
+
+    /**
+     * 根据分类ID查询题目列表
+     * @param categoryId 分类ID
+     * @return 符合条件的题目列表
+     */
+    @Select("SELECT * FROM question WHERE category_id = #{categoryId}")
+    List<Question> selectQuestionsByCategory(@Param("categoryId") int categoryId);
 
     /**
      * 根据标签ID查询题目列表
