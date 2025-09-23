@@ -5,37 +5,65 @@
 <mapper namespace="uno.linze.interview_questions.mapper.QuestionMapper">
 
     <resultMap id="BaseResultMap" type="uno.linze.interview_questions.domain.Question">
-            <id property="id" column="id" />
-            <result property="originalId" column="original_id" />
-            <result property="title" column="title" />
-            <result property="difficulty" column="difficulty" />
-            <result property="viewNum" column="view_num" />
-            <result property="categoryId" column="category_id" />
+        <id property="id" column="id" />
+        <result property="originalId" column="original_id" />
+        <result property="title" column="title" />
+        <result property="difficulty" column="difficulty" />
+        <result property="viewNum" column="view_num" />
+        <result property="categoryId" column="category_id" />
     </resultMap>
+
     <resultMap id="AnswerResultMap" type="uno.linze.interview_questions.domain.Answer">
         <id property="id" column="id" />
         <result property="content" column="content" />
         <result property="voteCount" column="vote_count" />
     </resultMap>
 
-
-
-
-
     <sql id="Base_Column_List">
-        id,original_id,title,difficulty,view_num,category_id
+        id, original_id, title, difficulty, view_num, category_id
     </sql>
+
+    <select id="selectAnswersByQuestionId" resultType="uno.linze.interview_questions.domain.Answer" parameterType="int">
+        SELECT
+            a.id,
+            a.content,
+            a.vote_count
+        FROM answer a
+                 JOIN answer_question_relation aqr ON a.id = aqr.answer_id
+        WHERE aqr.question_id = #{questionId}
+    </select>
+
     <select id="getQuestionById" resultMap="BaseResultMap" parameterType="int">
         SELECT
-            *
+        <include refid="Base_Column_List" />
         FROM question q
         WHERE q.id = #{questionId}
     </select>
 
-    <select id="selectAnswersByQuestionId" resultType="uno.linze.interview_questions.domain.Answer" parameterType="int">
-        SELECT a.id, a.content, a.vote_count
-        FROM answers a
-        INNER JOIN question_answers qa ON a.id = qa.answer_id
-        WHERE qa.question_id = #{questionId}
+    <insert id="insertQuestion" parameterType="uno.linze.interview_questions.domain.Question" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO question (original_id, title, difficulty, view_num, category_id)
+        VALUES (#{originalId}, #{title}, #{difficulty}, #{viewNum}, #{categoryId})
+    </insert>
+
+    <update id="updateViewNum" parameterType="map">
+        UPDATE question
+        SET view_num = #{viewNum}
+        WHERE id = #{questionId}
+    </update>
+
+    <select id="selectQuestionsByDifficultyAndCategory" resultMap="BaseResultMap" parameterType="map">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM question
+        WHERE difficulty = #{difficulty} AND category_id = #{categoryId}
     </select>
+
+    <select id="selectQuestionsByTag" resultMap="BaseResultMap" parameterType="int">
+        SELECT
+            q.*
+        FROM question q
+                 JOIN question_tag_relation qtr ON q.id = qtr.question_id
+        WHERE qtr.tag_id = #{tagId}
+    </select>
+
 </mapper>

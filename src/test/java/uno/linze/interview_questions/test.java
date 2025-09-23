@@ -32,4 +32,9 @@ public class test {
         Question question=questionMapper.getQuestionById(1);
         System.out.println(question.getTitle());
     }
+    @Test
+    public void test4() {
+        Answer a=questionMapper.selectAnswersByQuestionId(1).get(0);
+        System.out.println(a.getContent());
+    }
 }
