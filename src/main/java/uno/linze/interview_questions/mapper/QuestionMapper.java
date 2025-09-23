@@ -1,7 +1,11 @@
 package uno.linze.interview_questions.mapper;
 
+import org.apache.ibatis.annotations.Select;
+import uno.linze.interview_questions.domain.Answer;
 import uno.linze.interview_questions.domain.Question;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+
+import java.util.List;
 
 /**
 * @author wangy
@@ -10,6 +14,13 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @Entity generator.domain.Question
 */
 public interface QuestionMapper extends BaseMapper<Question> {
+    @Select("select * from question where difficulty=#{difficulty}")
+    List<Question> selectByDifficultyList(int difficulty);
+
+
+    List<Answer> selectAnswersByQuestionId(int questionId);
+
+    Question getQuestionById(int questionId);
 
 }
 

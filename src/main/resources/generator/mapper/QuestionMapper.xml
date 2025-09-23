@@ -12,8 +12,30 @@
             <result property="viewNum" column="view_num" />
             <result property="categoryId" column="category_id" />
     </resultMap>
+    <resultMap id="AnswerResultMap" type="uno.linze.interview_questions.domain.Answer">
+        <id property="id" column="id" />
+        <result property="content" column="content" />
+        <result property="voteCount" column="vote_count" />
+    </resultMap>
+
+
+
+
 
     <sql id="Base_Column_List">
         id,original_id,title,difficulty,view_num,category_id
     </sql>
+    <select id="getQuestionById" resultType="uno.linze.interview_questions.domain.Question" parameterType="int">
+        SELECT
+            *
+        FROM questions q
+        WHERE q.id = #{id}
+    </select>
+
+    <select id="selectAnswersByQuestionId" resultType="uno.linze.interview_questions.domain.Answer" parameterType="int">
+        SELECT a.id, a.content, a.vote_count
+        FROM answers a
+        INNER JOIN question_answers qa ON a.id = qa.answer_id
+        WHERE qa.question_id = #{questionId}
+    </select>
 </mapper>

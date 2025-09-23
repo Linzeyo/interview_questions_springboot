@@ -2,6 +2,8 @@ package uno.linze.interview_questions.domain;
 
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * 
  * @TableName question
@@ -37,4 +39,10 @@ public class Question {
      * 关联到question_category表的分类ID
      */
     private Integer categoryId;
+
+
+//    /**
+//     * 题目相关的答案列表
+//     */
+//    private List<Answer> answers;
 }
