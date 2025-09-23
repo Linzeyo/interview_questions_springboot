@@ -25,11 +25,11 @@
     <sql id="Base_Column_List">
         id,original_id,title,difficulty,view_num,category_id
     </sql>
-    <select id="getQuestionById" resultType="uno.linze.interview_questions.domain.Question" parameterType="int">
+    <select id="getQuestionById" resultMap="BaseResultMap" parameterType="int">
         SELECT
             *
-        FROM questions q
-        WHERE q.id = #{id}
+        FROM question q
+        WHERE q.id = #{questionId}
     </select>
 
     <select id="selectAnswersByQuestionId" resultType="uno.linze.interview_questions.domain.Answer" parameterType="int">
