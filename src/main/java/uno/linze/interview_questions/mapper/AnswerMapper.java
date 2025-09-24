@@ -50,4 +50,20 @@ public interface AnswerMapper extends BaseMapper<Answer> {
     @Insert("INSERT INTO answer_question_relation (answer_id, question_id) VALUES (#{answerId}, #{questionId})")
     void associateAnswerWithQuestion(@Param("answerId") int answerId, @Param("questionId") int questionId);
 
+    /**
+     * 更新答案的点赞数（增加）
+     * @param answerId 答案ID
+     * @return 更新的行数
+     */
+    @Update("UPDATE answer SET vote_count = vote_count + 1 WHERE id = #{answerId}")
+    int incrementAnswerVoteCount(@Param("answerId") Integer answerId);
+
+    /**
+     * 更新答案的点赞数（减少）
+     * @param answerId 答案ID
+     * @return 更新的行数
+     */
+    @Update("UPDATE answer SET vote_count = vote_count - 1 WHERE id = #{answerId}")
+    int decrementAnswerVoteCount(@Param("answerId") Integer answerId);
+
 }
