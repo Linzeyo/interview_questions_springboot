@@ -8,11 +8,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import uno.linze.interview_questions.domain.User;
+import uno.linze.interview_questions.domain.dto.CommonData;
 import uno.linze.interview_questions.domain.dto.LoginDto;
 import uno.linze.interview_questions.domain.dto.RegisterDto;
 import uno.linze.interview_questions.mapper.UserMapper;
 import uno.linze.interview_questions.service.UserService;
 import uno.linze.interview_questions.util.EmailService;
+import uno.linze.interview_questions.util.JwtUtil;
 import uno.linze.interview_questions.util.VerificationCodeService;
 
 /**
@@ -32,9 +34,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     @Autowired
     private VerificationCodeService verificationCodeService;
     @Override
-    public ResponseEntity<String> register(RegisterDto user) {
+    public ResponseEntity<CommonData> register(RegisterDto user) {
         if (userMapper.getByUsername(user.getUsername()) != null) {
-            return ResponseEntity.status(400).body("用户名已存在");
+            return ResponseEntity.status(400).body(new CommonData("用户名已存在") );
         }
         // 对密码进行加密
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -44,29 +46,29 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         Ruser.setEmail(user.getEmail());
         Ruser.setPassword(user.getPassword());
         userMapper.insert(Ruser);
-        return ResponseEntity.ok("注册成功");
+        return ResponseEntity.ok(new CommonData("注册成功"));
     }
 
     @Override
-    public ResponseEntity<String> loginByUsername(LoginDto user) {
+    public ResponseEntity<CommonData> loginByUsername(LoginDto user) {
         User existingUser = userMapper.getByUsername(user.getUsernameOrEmail());
         if (existingUser == null || !passwordEncoder.matches(user.getPassword(), existingUser.getPassword())) {
-            return ResponseEntity.status(400).body("用户名或密码错误");
+            return ResponseEntity.status(400).body(new CommonData("用户名或密码错误"));
         }
-        return ResponseEntity.ok("登录成功");
+        return ResponseEntity.ok(new CommonData(JwtUtil.generateToken(user.getUsernameOrEmail())));
     }
     @Override
-    public ResponseEntity<String> loginByEmail(LoginDto user) {
+    public ResponseEntity<CommonData> loginByEmail(LoginDto user) {
         User existingUser = userMapper.getByEmail(user.getUsernameOrEmail());
         if (existingUser == null || !passwordEncoder.matches(user.getPassword(), existingUser.getPassword())) {
-            return ResponseEntity.status(400).body("邮箱或密码错误");
+            return ResponseEntity.status(400).body(new CommonData("用户名或密码错误"));
         }
-        return ResponseEntity.ok("登录成功");
+        return ResponseEntity.ok(new CommonData(JwtUtil.generateToken(userMapper.getByEmail(user.getUsernameOrEmail()).getUsername())));
     }
 
     @SneakyThrows
     @Override
-    public ResponseEntity<String> varificationCode(String email) {
+    public ResponseEntity<CommonData> varificationCode(String email) {
         User existingUser = userMapper.getByEmail(email);
         String varificationCode=verificationCodeService.getVerificationCode(email);
         //判断varificationCode是否为空(hutool工具类(含空格也算空))
@@ -74,15 +76,15 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         {
             verificationCodeService.saveVerificationCode(email);
             emailService.sendVerificationCodeEmail(email,verificationCodeService.getVerificationCode(email));
-            return ResponseEntity.ok("验证码已发送");
+            return ResponseEntity.ok(new CommonData("验证码已发送"));
         }
         else if(existingUser == null)
         {
-            return ResponseEntity.status(400).body("邮箱已被注册");
+            return ResponseEntity.status(400).body(new CommonData("邮箱已被注册"));
         }
         else {
             emailService.sendVerificationCodeEmail(email,verificationCodeService.getVerificationCode(email));
-            return ResponseEntity.ok("验证码已再次发送");
+            return ResponseEntity.ok(new CommonData("验证码已再次发送"));
         }
 
     }

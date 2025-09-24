@@ -2,10 +2,9 @@ package uno.linze.interview_questions.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import uno.linze.interview_questions.domain.Answer;
+import uno.linze.interview_questions.domain.dto.CommonData;
 import uno.linze.interview_questions.domain.dto.UpdateAnswerVoteDto;
 import uno.linze.interview_questions.mapper.AnswerMapper;
 import uno.linze.interview_questions.service.impl.AnswerServiceImpl;
@@ -23,7 +22,7 @@ public class AnswerController {
     返回所有答案
      */
     @PostMapping("/answers")
-    public ResponseEntity<List<Answer>> answers(int questionId) {
+    public ResponseEntity<List<Answer>> answers(@RequestParam int questionId) {
         return ResponseEntity.ok(answerMapper.selectAnswersByQuestionIdOrderByVote(questionId)) ;
     }
     /*
@@ -32,8 +31,10 @@ public class AnswerController {
      * 2: 取消
      */
     @PostMapping("updateUserVoteAnswer")
-    public ResponseEntity<String> updateUserVoteAnswer(@RequestBody UpdateAnswerVoteDto updateAnswerVoteDto) {
-        return answerServiceImpl.updateAnswerVote(updateAnswerVoteDto);
+    public ResponseEntity<CommonData> updateUserVoteAnswer(
+            @RequestHeader("Authorization") String token,
+            @RequestBody UpdateAnswerVoteDto updateAnswerVoteDto) {
+        return answerServiceImpl.updateAnswerVote(updateAnswerVoteDto,token);
     }
 
 }

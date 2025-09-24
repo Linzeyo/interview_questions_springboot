@@ -5,11 +5,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import uno.linze.interview_questions.domain.Answer;
+import uno.linze.interview_questions.domain.dto.CommonData;
 import uno.linze.interview_questions.domain.dto.UpdateAnswerVoteDto;
 import uno.linze.interview_questions.mapper.AnswerMapper;
 import uno.linze.interview_questions.mapper.UserMapper;
 import uno.linze.interview_questions.mapper.UserVoteAnswerMapper;
 import uno.linze.interview_questions.service.AnswerService;
+import uno.linze.interview_questions.util.JwtUtil;
 
 /**
 * @author wangy
@@ -26,19 +28,24 @@ public class AnswerServiceImpl extends ServiceImpl<AnswerMapper, Answer>
     @Autowired
     private UserMapper userMapper;
 
+
     @Override
-    public ResponseEntity<String> updateAnswerVote(UpdateAnswerVoteDto updateAnswerVoteDto) {
+    public ResponseEntity<CommonData> updateAnswerVote(UpdateAnswerVoteDto updateAnswerVoteDto, String token) {
 
         switch (updateAnswerVoteDto.getMethod())
         {
             case 1:
                 answerMapper.incrementAnswerVoteCount(updateAnswerVoteDto.getAnswerId());
-                userVoteAnswerMapper.insertVoteRecord(userMapper.getByUsername(updateAnswerVoteDto.getUsername()).getId(), updateAnswerVoteDto.getAnswerId());
-                return ResponseEntity.ok("点赞成功");
+                userVoteAnswerMapper.insertVoteRecord(userMapper.getByUsername(JwtUtil.getUsernameFromToken(token)).getId(), updateAnswerVoteDto.getAnswerId());
+                return ResponseEntity.ok(new CommonData("点赞成功") );
             case -1:
+                if(!userVoteAnswerMapper.hasUserVoted(userMapper.getByUsername(JwtUtil.getUsernameFromToken(token)).getId(),updateAnswerVoteDto.getAnswerId()))
+                {
+                    return  ResponseEntity.status(400).body(new CommonData("你还没有点赞，不能取消点赞"));
+                }
                 answerMapper.decrementAnswerVoteCount(updateAnswerVoteDto.getAnswerId());
-                userVoteAnswerMapper.deleteVoteRecord(userMapper.getByUsername(updateAnswerVoteDto.getUsername()).getId(),updateAnswerVoteDto.getAnswerId());
-                return ResponseEntity.ok("取消点赞成功");
+                userVoteAnswerMapper.deleteVoteRecord(userMapper.getByUsername(JwtUtil.getUsernameFromToken(token)).getId(),updateAnswerVoteDto.getAnswerId());
+                return ResponseEntity.ok(new CommonData("取消点赞成功"));
         }
         return null;
 

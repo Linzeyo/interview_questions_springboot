@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import uno.linze.interview_questions.domain.UserVoteAnswer;
 
 /**
@@ -35,4 +36,12 @@ public interface UserVoteAnswerMapper extends BaseMapper<UserVoteAnswer> {
      */
     @Insert("INSERT INTO user_vote_answer (user_id, answer_id) VALUES (#{userId}, #{answerId})")
     int insertVoteRecord(@Param("userId") Integer userId, @Param("answerId") Integer answerId);
+    /**
+     * 检查用户是否已经对某个答案点赞
+     * @param userId 用户ID
+     * @param answerId 答案ID
+     * @return 如果用户已经点赞返回 true，否则返回 false
+     */
+    @Select("SELECT COUNT(*) > 0 FROM user_vote_answer WHERE user_id = #{userId} AND answer_id = #{answerId}")
+    Boolean hasUserVoted(@Param("userId") Integer userId, @Param("answerId") Integer answerId);
 }
