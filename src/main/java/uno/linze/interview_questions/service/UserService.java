@@ -1,7 +1,10 @@
 package uno.linze.interview_questions.service;
 
-import uno.linze.interview_questions.domain.User;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.http.ResponseEntity;
+import uno.linze.interview_questions.domain.User;
+import uno.linze.interview_questions.domain.dto.LoginDto;
+import uno.linze.interview_questions.domain.dto.RegisterDto;
 
 /**
 * @author wangy
@@ -9,5 +12,11 @@ import com.baomidou.mybatisplus.extension.service.IService;
 * @createDate 2025-09-24 11:10:35
 */
 public interface UserService extends IService<User> {
+
+    public ResponseEntity<String> loginByUsername(LoginDto user);
+    public ResponseEntity<String> loginByEmail(LoginDto user);
+    public ResponseEntity<String> register(RegisterDto user);
+    public ResponseEntity<String> varificationCode(String email);
+
 
 }

@@ -6,8 +6,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import uno.linze.interview_questions.domain.Answer;
 import uno.linze.interview_questions.domain.Question;
 import uno.linze.interview_questions.mapper.QuestionMapper;
-import uno.linze.interview_questions.service.QuestionService;
-import uno.linze.interview_questions.service.impl.QuestionServiceImpl;
 
 import java.util.List;
 
@@ -15,6 +13,7 @@ import java.util.List;
 public class test {
     @Autowired
     private QuestionMapper questionMapper;
+
 
     @Test
     public void test1() {
@@ -36,5 +35,9 @@ public class test {
     public void test4() {
         Answer a=questionMapper.selectAnswersByQuestionId(1).get(0);
         System.out.println(a.getContent());
+    }
+    @Test
+    public void test5() {
+
     }
 }

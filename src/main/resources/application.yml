@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: interview_questions
+
+  security:
+    user:
+      name: admin
+      password: admin
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/interview_questions?useSSL=false&serverTimezone=UTC
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  #  MyBatis 配置(mapperXml位置)
+  # mybatis:
+  #   mapper-locations: classpath:generator/mapper/*.xml
+  #   type-aliases-package: uno.linze.interview_questions.domain
+
+  #  Mybatis-Plus 配置(mapperXml位置)
+  # mybatis-plus:
+  #   mapper-locations: classpath:generator/mapper/*.xml
+
+  data:
+    redis:
+      host: "localhost"
+      port: 6379
+      database: 0
+      connect-timeout: 5s
+      timeout: 5s
+      lettuce:
+        pool:
+          min-idle: 0
+          max-idle: 8
+          max-active: 8
+          max-wait: -1ms
+
+
+  mail:
+    # 邮件发送方
+    username: 2623232979@qq.com
+    # QQ邮箱的授权码，不是你的邮箱密码
+    password: bfkvhondtyfxebda
+    # 邮件服务器地址
+    host: smtp.qq.com
+    # SMTP端口，QQ邮箱推荐使用 465 或 587
+    port: 465
+    # 设置为 true，表示使用 SSL 加密
+    ssl:
+      enabled: true
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          ssl:
+            enable: true
+          socketFactory:
+            class: javax.net.ssl.SSLSocketFactory
+            fallback: false
