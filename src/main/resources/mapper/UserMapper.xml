@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="uno.linze.interview_questions.mapper.UserMapper">
+
+    <resultMap id="BaseResultMap" type="uno.linze.interview_questions.domain.User">
+            <id property="id" column="id" />
+            <result property="username" column="username" />
+            <result property="password" column="password" />
+            <result property="nickname" column="nickname" />
+            <result property="email" column="email" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,username,password,nickname,email
+    </sql>
+</mapper>
